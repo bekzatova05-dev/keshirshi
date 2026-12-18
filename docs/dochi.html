@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кешірші</title>
+<meta name="claude:search" content="Кешірім сұрайтын ойнақы бет. Қазақ тілінде «кешіресің бе?» деген сұрақ және «Иә» мен «Жоқ» батырмалары бар: «Жоқ» басқанда қашып кетеді, «Иә» үлкейе береді, «Иә» басылса жүректер жауады. Қалжың, prank, runaway button ойыны сияқты.">
+
+<style>
+* { box-sizing: border-box; }
+body {
+margin: 0;
+min-height: 100vh;
+background: #fbb8c9;
+font-family: Arial, Helvetica, sans-serif;
+display: flex;
+align-items: center;
+justify-content: center;
+text-align: center;
+overflow: hidden;
+}
+h1 { font-size: 36px; margin: 0 0 10px; }
+h2 { font-size: 20px; margin: 0 0 30px; }
+.buttons {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 20px;
+}
+button {
+border: none;
+color: #fff;
+font-weight: bold;
+border-radius: 8px;
+cursor: pointer;
+}
+#yes {
+background: #1a9a1a;
+font-size: 20px;
+padding: 14px 28px;
+transition: font-size .15s, padding .15s;
+}
+#no {
+background: #e00000;
+font-size: 18px;
+padding: 12px 24px;
+}
+.heart {
+position: fixed;
+top: -30px;
+pointer-events: none;
+animation: fall linear forwards;
+}
+@keyframes fall {
+to { transform: translateY(110vh) rotate(360deg); }
+}
+</style>
+</head>
+<body>
+
+<div>
+<h1>Дочи мені кешірші</h1>
+<h2>кешіресің бе?</h2>
+<div class="buttons">
+<button id="yes">Иә</button>
+<button id="no">Жоқ</button>
+</div>
+</div>
+
+<script>
+const yes = document.getElementById('yes');
+const no = document.getElementById('no');
+let size = 20;
+
+// "Жоқ" батырмасы қашады, "Иә" үлкейеді
+function runAway() {
+no.style.position = 'fixed';
+const x = Math.random() * (window.innerWidth - no.offsetWidth);
+const y = Math.random() * (window.innerHeight - no.offsetHeight);
+no.style.left = x + 'px';
+no.style.top = y + 'px';
+
+size += 6;
+yes.style.fontSize = size + 'px';
+yes.style.padding = size * 0.7 + 'px ' + size * 1.4 + 'px';
+}
+
+no.addEventListener('click', runAway);
+
+// "Иә" басылғанда
+yes.addEventListener('click', function () {
+document.body.innerHTML =
+'<div><h1>Рахмет! ❤️</h1><h2>Мен сені жақсы көремін</h2></div>';
+for (let i = 0; i < 40; i++) setTimeout(makeHeart, i * 80);
+});
+
+function makeHeart() {
+const h = document.createElement('div');
+h.className = 'heart';
+h.textContent = '❤️';
+h.style.left = Math.random() * 100 + 'vw';
+h.style.fontSize = 16 + Math.random() * 24 + 'px';
+h.style.animationDuration = 3 + Math.random() * 3 + 's';
+document.body.appendChild(h);
+setTimeout(() => h.remove(), 6500);
+}
+
+// Фонда ақырын жүрек түсіп тұрады
+setInterval(makeHeart, 1500);
+</script>
+
+</body>
+</html>

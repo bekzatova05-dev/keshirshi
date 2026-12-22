@@ -80,6 +80,12 @@ button{font-family:inherit;border:none;cursor:pointer;font-weight:900;letter-spa
 }
 .hint{min-height:24px;margin-top:4px;font-size:15px;color:rgba(255,255,255,.85);font-weight:600}
 
+#no.poof{animation:poof .7s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes poof{
+  0%{transform:scale(1) rotate(0);opacity:1;filter:blur(0)}
+  30%{transform:scale(1.18) rotate(-6deg);opacity:1}
+  100%{transform:scale(0) rotate(40deg) translateY(-34px);opacity:0;filter:blur(8px)}
+}
 /* жеңіс экраны */
 .win{display:none}
 body.won .ask-card{display:none}
@@ -125,31 +131,40 @@ body.won .win{display:block}
 <script>
 (function(){
   var yes=document.getElementById('yes'), no=document.getElementById('no'), hint=document.getElementById('hint');
-  var tries=0, reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var msgs=['','Жоқ дегенің қалай? 🥺','Қайта ойланшы 💔','Жүрегім ауырып барады…','Өтінемін, жаным 🙏','Мен қашатын болдым 😅','Басыла алмайсың, «Иә» бас 💖','Жарайды, «Иә» басатын шығарсың 😘'];
-  var labels=['Жоқ','Жоқ?','Шынымен?','Ойлан…','Өтінемін','Ақыры?','Иә бас 💖'];
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var gone=false;
 
-  function runAway(){
-    tries++;
-    var w=window.innerWidth, h=window.innerHeight;
-    var bw=no.offsetWidth, bh=no.offsetHeight, m=14;
-    no.style.position='fixed';
-    var x,y,k=0,r=yes.getBoundingClientRect();
-    do{
-      x=m+Math.random()*(w-bw-2*m);
-      y=m+Math.random()*(h-bh-2*m);
-      k++;
-    }while(k<30 && x<r.right+10 && x+bw>r.left-10 && y<r.bottom+10 && y+bh>r.top-10);
-    no.style.left=x+'px'; no.style.top=y+'px';
-    no.textContent=labels[Math.min(tries,labels.length-1)];
-    hint.textContent=msgs[Math.min(tries,msgs.length-1)];
-    var s=Math.min(1+tries*0.16,2.3);
-    yes.style.transform='scale('+s+')';
-    for(var i=0;i<2;i++) rise('💔');
+  function sparkle(x,y){
+    var items=['✨','💔','💫','🌸','✨','💖'];
+    for(var i=0;i<14;i++){
+      var el=document.createElement('div');
+      el.textContent=items[i%items.length];
+      el.style.cssText='position:fixed;z-index:9;pointer-events:none;left:'+x+'px;top:'+y+'px;font-size:'+(14+Math.random()*16)+'px';
+      document.body.appendChild(el);
+      var ang=Math.random()*Math.PI*2, dist=50+Math.random()*90;
+      var dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist-30;
+      if(el.animate){
+        el.animate([
+          {transform:'translate(-50%,-50%) scale(.4)',opacity:1},
+          {transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(1.2) rotate(120deg)',opacity:0}
+        ],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
+      }
+      (function(e){setTimeout(function(){e.remove()},1600)})(el);
+    }
   }
-  no.addEventListener('pointerenter',function(e){ if(e.pointerType==='mouse') runAway(); });
-  no.addEventListener('pointerdown',function(e){ e.preventDefault(); runAway(); });
-  no.addEventListener('click',function(e){ e.preventDefault(); });
+
+  function vanish(){
+    if(gone) return; gone=true;
+    var r=no.getBoundingClientRect();
+    sparkle(r.left+r.width/2, r.top+r.height/2);
+    no.style.pointerEvents='none';
+    no.classList.add('poof');
+    hint.textContent='Жоқ дегені жоғалып кетті ✨ Енді тек «Иә» қалды 💖';
+    yes.style.transform='scale(1.25)';
+    if(navigator.vibrate) try{navigator.vibrate(30)}catch(e){}
+    setTimeout(function(){ if(no.parentNode) no.remove(); }, reduce?50:750);
+  }
+  no.addEventListener('click',function(e){ e.preventDefault(); vanish(); });
 
   function drop(sym){
     var h=document.createElement('div');
@@ -175,7 +190,7 @@ body.won .win{display:block}
 
   yes.addEventListener('click',function(){
     document.body.classList.add('won');
-    no.remove();
+    if(no.parentNode) no.remove();
     document.title='Рахмет, Дана! ❤️';
     if(navigator.vibrate) try{navigator.vibrate([60,40,60])}catch(e){}
     for(var i=0;i<70;i++) setTimeout(function(){drop(syms[Math.floor(Math.random()*syms.length)])},i*60);

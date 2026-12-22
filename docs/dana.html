@@ -139,6 +139,13 @@ body.won .win{display:block}
   // «Жоқ» басылғанда ғана секіріп қашады, «Иә» үлкейеді
   function runAway(){
     tries++;
+    // backdrop-filter картаны «fixed» үшін тірек етеді, сондықтан батырманы body-ге шығарамыз
+    if(no.parentNode!==document.body){
+      var c=no.getBoundingClientRect();
+      document.body.appendChild(no);
+      no.style.position='fixed'; no.style.left=c.left+'px'; no.style.top=c.top+'px'; no.style.margin='0';
+    }
+    no.textContent=labels[Math.min(tries,labels.length-1)];
     var w=window.innerWidth, h=window.innerHeight;
     var bw=no.offsetWidth, bh=no.offsetHeight, m=14;
     no.style.position='fixed';
@@ -149,7 +156,6 @@ body.won .win{display:block}
       k++;
     }while(k<30 && x<r.right+10 && x+bw>r.left-10 && y<r.bottom+10 && y+bh>r.top-10);
     no.style.left=x+'px'; no.style.top=y+'px';
-    no.textContent=labels[Math.min(tries,labels.length-1)];
     hint.textContent=msgs[Math.min(tries,msgs.length-1)];
     var s=Math.min(1+tries*0.16,2.3);
     yes.style.transform='scale('+s+')';

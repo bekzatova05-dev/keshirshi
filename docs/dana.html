@@ -133,8 +133,8 @@ body.won .win{display:block}
   var yes=document.getElementById('yes'), no=document.getElementById('no'), hint=document.getElementById('hint');
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var tries=0;
-  var msgs=['','Жоқ дегенің қалай? 🥺','Қайта ойланшы 💔','Жүрегім ауырып барады…','Өтінемін, жаным 🙏','Мен қашатын болдым 😅','«Иә» бас 💖','Жарайды, «Иә» басатын шығарсың 😘'];
-  var labels=['Жоқ','Жоқ?','Шынымен?','Ойлан…','Өтінемін','Ақыры?','Иә бас 💖'];
+  var msgs=['','Жоқ дегенің қалай? 🥺','Қайта ойланшы 💔','Жүрегім ауырып барады…','Жарайды, енді «Иә» бас 💖'];
+  var labels=['Жоқ','Жоқ?','Шынымен?','Ойлан…','Иә бас 💖'];
 
   var gone=false, lastTimer=null, curScale=1;
   function sparkle(x,y){
@@ -172,7 +172,7 @@ body.won .win{display:block}
   // «Жоқ» басылғанда ғана секіріп қашады, «Иә» үлкейеді
   function runAway(){
     if(gone) return;
-    if(tries>=3){ vanish(); return; }
+    if(tries>=4){ vanish(); return; }
     tries++;
     // backdrop-filter картаны «fixed» үшін тірек етеді, сондықтан батырманы body-ге шығарамыз
     if(no.parentNode!==document.body){
@@ -195,6 +195,8 @@ body.won .win{display:block}
     curScale=Math.min(1+tries*0.2,2.3);
     yes.style.transform='scale('+curScale+')';
     for(var i=0;i<2;i++) rise('💔');
+    clearTimeout(lastTimer);
+    if(tries>=4){ lastTimer=setTimeout(vanish,4000); }
   }
   no.addEventListener('click',function(e){ e.preventDefault(); runAway(); });
 

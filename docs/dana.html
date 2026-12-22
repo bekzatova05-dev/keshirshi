@@ -195,8 +195,6 @@ body.won .win{display:block}
     curScale=Math.min(1+tries*0.2,2.3);
     yes.style.transform='scale('+curScale+')';
     for(var i=0;i<2;i++) rise('💔');
-    clearTimeout(lastTimer);
-    if(tries>=4){ lastTimer=setTimeout(vanish,4000); }
   }
   no.addEventListener('click',function(e){ e.preventDefault(); runAway(); });
 

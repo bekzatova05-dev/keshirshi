@@ -136,7 +136,7 @@ body.won .win{display:block}
   var msgs=['','Жоқ дегенің қалай? 🥺','Қайта ойланшы 💔','Жүрегім ауырып барады…','Өтінемін, жаным 🙏','Мен қашатын болдым 😅','«Иә» бас 💖','Жарайды, «Иә» басатын шығарсың 😘'];
   var labels=['Жоқ','Жоқ?','Шынымен?','Ойлан…','Өтінемін','Ақыры?','Иә бас 💖'];
 
-  var gone=false, lastTimer=null;
+  var gone=false, lastTimer=null, curScale=1;
   function sparkle(x,y){
     var items=['✨','💔','💫','🌸','✨','💖'];
     for(var i=0;i<14;i++){
@@ -163,7 +163,8 @@ body.won .win{display:block}
     no.style.pointerEvents='none';
     no.classList.add('poof');
     hint.textContent='Жоқ жоғалып кетті ✨ Енді тек «Иә» қалды 💖';
-    yes.style.transform='scale(1.3)';
+    curScale=Math.max(curScale,1.3)*1.08;
+    yes.style.transform='scale('+curScale+')';
     if(navigator.vibrate) try{navigator.vibrate(30)}catch(e){}
     setTimeout(function(){ if(no.parentNode) no.remove(); }, reduce?50:750);
   }
@@ -171,7 +172,7 @@ body.won .win{display:block}
   // «Жоқ» басылғанда ғана секіріп қашады, «Иә» үлкейеді
   function runAway(){
     if(gone) return;
-    if(tries>=labels.length-1){ vanish(); return; }
+    if(tries>=3){ vanish(); return; }
     tries++;
     // backdrop-filter картаны «fixed» үшін тірек етеді, сондықтан батырманы body-ге шығарамыз
     if(no.parentNode!==document.body){
@@ -191,11 +192,9 @@ body.won .win{display:block}
     }while(k<30 && x<r.right+10 && x+bw>r.left-10 && y<r.bottom+10 && y+bh>r.top-10);
     no.style.left=x+'px'; no.style.top=y+'px';
     hint.textContent=msgs[Math.min(tries,msgs.length-1)];
-    var s=Math.min(1+tries*0.16,2.3);
-    yes.style.transform='scale('+s+')';
+    curScale=Math.min(1+tries*0.2,2.3);
+    yes.style.transform='scale('+curScale+')';
     for(var i=0;i<2;i++) rise('💔');
-    clearTimeout(lastTimer);
-    if(tries>=labels.length-1){ lastTimer=setTimeout(vanish,2000); }
   }
   no.addEventListener('click',function(e){ e.preventDefault(); runAway(); });
 
